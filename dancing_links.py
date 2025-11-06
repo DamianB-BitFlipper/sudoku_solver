@@ -3,10 +3,6 @@ from __future__ import annotations
 from typing import Iterator
 
 import itertools
-import random
-
-# Set the random seed
-random.seed(42)
 
 
 class ColumnHeader:
