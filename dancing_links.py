@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from typing import Iterator
+
 import itertools
 import random
+from sys import is_stack_trampoline_active
 
 # Set the random seed
 random.seed(42)
@@ -51,6 +54,26 @@ class Elem2D:
         # Record the `column` and mark ourselves
         self.column = column
         self.column.add_elem2d(self)
+
+    def horizontal_iter(self) -> Iterator[Elem2D]:
+        start = self
+        cur = start
+        yield cur
+
+        cur = cur.right
+        while cur is not start:
+            yield cur
+            cur = cur.right
+
+    def vertical_iter(self) -> Iterator[Elem2D]:
+        start = self
+        cur = start
+        yield cur
+
+        cur = cur.down
+        while cur is not start:
+            yield cur
+            cur = cur.down
 
     def unlink(self):
         # Check to see if we should move the head elements of the `self.box` and `self.column`
@@ -198,43 +221,33 @@ class SudokuGrid:
                 if value == 0:
                     continue
 
-                self.add_solution_step(x, y, value)
+                self.add_solution_step(self.boxes[(x, y, value)])
 
-    def add_solution_step(self, x: int, y: int, value: int):
-        box = self.boxes[(x, y, value)]
-        self.solution_steps.append(box)
+    def add_solution_step(self, candidate_box: Box):
+        self.solution_steps.append(candidate_box)
 
         # First, get all columns of that this `box` satisfies. These
         # represent the column constraints satisfied by the `box`
-        head_horizontal_elem = box.head_elem
-        assert head_horizontal_elem is not None
+        assert candidate_box.head_elem is not None
 
-        satisfied_columns = [head_horizontal_elem.column]
-        cur_horizontal_elem = head_horizontal_elem.right
-        while cur_horizontal_elem is not head_horizontal_elem:
-            satisfied_columns.append(cur_horizontal_elem.column)
-            cur_horizontal_elem = cur_horizontal_elem.right
+        satisfied_columns = []
+        for elem in candidate_box.head_elem.horizontal_iter():
+            satisfied_columns.append(elem.column)
+
+        # Sanity check the invariant that all elements in a row have different columns
+        assert len(satisfied_columns) == len(set(satisfied_columns))
 
         # Then remove all elements in all of these columns, marking
         # them in the `self.backtracking_stack` in order of removal
         elements_to_remove = set()
-        def _remove_row(elem: Elem2D):
-            elements_to_remove.add(elem)
-            cur_horizontal_elem = elem.right
-
-            while cur_horizontal_elem is not elem:
-                elements_to_remove.add(cur_horizontal_elem)
-                cur_horizontal_elem = cur_horizontal_elem.right
-
         for column in satisfied_columns:
-            head_vertical_elem = column.head_elem
-            assert head_vertical_elem is not None
-            _remove_row(head_vertical_elem)
+            assert column.head_elem is not None
 
-            cur_vertical_elem = head_vertical_elem.down
-            while cur_vertical_elem is not head_vertical_elem:
-                _remove_row(cur_vertical_elem)
-                cur_vertical_elem = cur_vertical_elem.down
+            # For all rows in this column
+            for col_elem in column.head_elem.vertical_iter():
+                # Mark all elements in this row for removal
+                for row_elem in col_elem.horizontal_iter():
+                    elements_to_remove.add(row_elem)
 
             # Remove this satisfied `column` from the `self.columns`
             self.columns.remove(column)
@@ -258,6 +271,18 @@ class SudokuGrid:
         for elem in elements_to_add:
             elem.relink()
 
+            # Re-add this `elem`'s column to the unsatisfied `self.columns` set
+            self.columns.add(elem.column)
+
+    def solve(self):
+        while not self.is_solved:
+            candidate_column = min(self.columns, key=lambda c: c.n_elems)
+
+            assert candidate_column.head_elem is not None
+
+            for candidate_elem in candidate_column.head_elem.vertical_iter():
+                pass
+
     def print(self):
         for y in range(9):
             if y % 3 == 0:
@@ -277,8 +302,12 @@ class SudokuGrid:
         print('-' * 13)
 
     @property
-    def is_valid(self):
-        return all(c.n_elems > 0 or c.head_elem is None for c in self.columns)
+    def is_valid(self) -> bool:
+        return all(c.n_elems > 0 for c in self.columns)
+
+    @property
+    def is_solved(self) -> bool:
+        return not self.columns
 
 def main():
     sudoku = SudokuGrid(
