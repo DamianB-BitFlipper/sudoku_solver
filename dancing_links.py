@@ -144,9 +144,9 @@ class SudokuGrid:
 
         col_iter = iter(self.columns)
 
-        # First populate all of the `Elem2D` for the constraint that each
-        # box in the sudoku can be occupied only once
-        for i, occupied_once_col in enumerate(itertools.islice(col_iter, 0, 81)):
+        # First populate all of the `Elem2D` for the constraint that each box in
+        # the sudoku can be occupied only once. Consume the first 81 columns
+        for i, occupied_once_col in enumerate(itertools.islice(col_iter, 81)):
             # For box (x, y) all values form exclusive candidates
             x = i % 9
             y = i // 9
@@ -155,8 +155,8 @@ class SudokuGrid:
                 Elem2D(occupied_once_col, self.boxes[(x, y, value)])
 
         # Then populate all of the `Elem2D` for the constraint that each
-        # column can only have distinct values
-        for i, vertical_constr_col in enumerate(itertools.islice(col_iter, 81, 2 * 81)):
+        # column can only have distinct values. Consume the next 81 columns
+        for i, vertical_constr_col in enumerate(itertools.islice(col_iter, 81)):
             # For box on column `x` with `value`, all `y`'s form exclusive candidates
             value = (i % 9) + 1  # `value` is 1 indexed
             x = i // 9
@@ -165,8 +165,8 @@ class SudokuGrid:
                 Elem2D(vertical_constr_col, self.boxes[(x, y, value)])
 
         # Then populate all of the `Elem2D` for the constraint that each
-        # row can only have distinct values
-        for i, horizontal_constr_col in enumerate(itertools.islice(col_iter, 2 * 81, 3 * 81)):
+        # row can only have distinct values. Consume the next 81 columns
+        for i, horizontal_constr_col in enumerate(itertools.islice(col_iter, 81)):
             # For box on row `y` with `value`, all `x`'s form exclusive candidates
             value = (i % 9) + 1  # `value` is 1 indexed
             y = i // 9
@@ -175,8 +175,8 @@ class SudokuGrid:
                 Elem2D(horizontal_constr_col, self.boxes[(x, y, value)])
 
         # Then populate all of the `Elem2D` for the constraint that each
-        # square can only have distinct values
-        for i, horizontal_constr_col in enumerate(itertools.islice(col_iter, 3 * 81, 4 * 81)):
+        # square can only have distinct values. Consume the next 81 columns
+        for i, horizontal_constr_col in enumerate(itertools.islice(col_iter, 81)):
             # For box in `square_id` with `value`, all `x` and `y`'s in the square form exclusive candidates
             value = (i % 9) + 1  # `value` is 1 indexed
             square_id = i // 9
@@ -263,25 +263,41 @@ class SudokuGrid:
         # But reversed to reflect the most recently removed is first
         self.backtracking_stack.append(elements_to_remove_ls[::-1])
 
-    def pop_solution_step(self):
+    def pop_solution_step(self, *, skip_elem: Elem2D):
         self.solution_steps.pop()
 
         # Relink the elements in order of most recent unlinking
         elements_to_add = self.backtracking_stack.pop()
         for elem in elements_to_add:
+            # Do not relink `skip_elem` since it was the one that triggered the
+            # backtracking, it will never be a part of the solution set
+            if elem is skip_elem:
+                continue
+
             elem.relink()
 
             # Re-add this `elem`'s column to the unsatisfied `self.columns` set
             self.columns.add(elem.column)
 
-    def solve(self):
+    def solve(self) -> bool:
         while not self.is_solved:
             candidate_column = min(self.columns, key=lambda c: c.n_elems)
 
-            assert candidate_column.head_elem is not None
+            # This column has exhausted all possible solutions unsuccessfully.
+            # This means this sudoku puzzle has no solution
+            if candidate_column.head_elem is None:
+                break
 
-            for candidate_elem in candidate_column.head_elem.vertical_iter():
-                pass
+            # Try the first element in the column as the candidate element
+            candidate_elem = candidate_column.head_elem
+            self.add_solution_step(candidate_elem.box)
+
+            # If this brings the sudoku board to an invalid state, undo this step
+            # excluding the `candidate_elem`
+            if not self.is_valid:
+                self.pop_solution_step(skip_elem=candidate_elem)
+
+        return self.is_solved
 
     def print(self):
         for y in range(9):
@@ -321,6 +337,11 @@ def main():
          [9, 0, 0, 2, 0, 4, 0, 0, 7],
          [0, 0, 0, 0, 0, 7, 0, 0, 6]]
     )
+
+    sudoku.print()
+    solved = sudoku.solve()
+    if not solved:
+        raise ValueError("This sudoku has no solution!")
 
     sudoku.print()
 
