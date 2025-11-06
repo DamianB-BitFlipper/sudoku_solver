@@ -1,10 +1,14 @@
 from copy import deepcopy
 
 class Box:
-    def __init__(self, x: int, y: int):
+    def __init__(self, x: int, y: int, *, initial_value: int = 0):
         self.x = x
         self.y = y
         self.possible_values = set(range(1, 10))
+
+        # An `initial_value` of 0 means unset
+        if initial_value != 0:
+            self.value = initial_value
 
     def remove_possibility(self, *value: int):
         for val in value:
@@ -67,11 +71,15 @@ class ConstraintUnit:
 
 
 class SudokuGrid:
-    def __init__(self):
+    def __init__(self, initial_values: list[list[int]] | None = None):
         self.horizontal_constraints = [ConstraintUnit() for _ in range(9)]
         self.vertical_constraints = [ConstraintUnit() for _ in range(9)]
         self.box_constraints = [ConstraintUnit() for _ in range(9)]
-        self.box_grid = [[Box(x, y) for x in range(9)] for y in range(9)]
+
+        if initial_values is None:
+            self.box_grid = [[Box(x, y) for x in range(9)] for y in range(9)]
+        else:
+            self.box_grid = [[Box(x, y, initial_value=initial_values[y][x]) for x in range(9)] for y in range(9)]
 
         for box_row in self.box_grid:
             for box in box_row:
@@ -243,8 +251,25 @@ def main2():
     sudoku.print()
     sudoku.solve_by_zug_zwang()
 
+def main3():
+    sudoku = SudokuGrid(
+        [[2, 0, 0, 3, 0, 0, 0, 0, 0],
+         [8, 0, 0, 7, 0, 9, 0, 0, 5],
+         [3, 0, 4, 0, 0, 0, 0, 0, 9],
+         [0, 0, 9, 6, 2, 0, 0, 0, 0],
+         [0, 0, 3, 4, 0, 1, 9, 0, 0],
+         [0, 0, 0, 0, 9, 5, 6, 0 ,0],
+         [6, 0, 0, 0, 0, 0, 1, 0, 4],
+         [9, 0, 0, 2, 0, 4, 0, 0, 7],
+         [0, 0, 0, 0, 0, 7, 0, 0, 6]]
+    )
+
+    sudoku.print()
+    sudoku.solve_by_zug_zwang()
 
 if __name__ == "__main__":
     main1()
 
     main2()
+
+    main3()
