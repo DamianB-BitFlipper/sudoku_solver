@@ -1,5 +1,6 @@
 from copy import deepcopy
 
+
 class Box:
     def __init__(self, x: int, y: int, *, initial_value: int = 0):
         self.x = x
@@ -32,6 +33,7 @@ class Box:
     @property
     def is_valid(self) -> bool:
         return len(self.possible_values) > 0
+
 
 class ConstraintUnit:
     def __init__(self):
@@ -69,7 +71,6 @@ class ConstraintUnit:
         return len(solved_values) == len(set(solved_values))
 
 
-
 class SudokuGrid:
     def __init__(self, initial_values: list[list[int]] | None = None):
         self.horizontal_constraints = [ConstraintUnit() for _ in range(9)]
@@ -79,7 +80,10 @@ class SudokuGrid:
         if initial_values is None:
             self.box_grid = [[Box(x, y) for x in range(9)] for y in range(9)]
         else:
-            self.box_grid = [[Box(x, y, initial_value=initial_values[y][x]) for x in range(9)] for y in range(9)]
+            self.box_grid = [
+                [Box(x, y, initial_value=initial_values[y][x]) for x in range(9)]
+                for y in range(9)
+            ]
 
         for box_row in self.box_grid:
             for box in box_row:
@@ -111,11 +115,19 @@ class SudokuGrid:
                         inner_box = sudoku.box_grid[y][x]
                         inner_box.value = possible_value
 
-                        for constr in sudoku.horizontal_constraints + sudoku.vertical_constraints + sudoku.box_constraints:
+                        for constr in (
+                            sudoku.horizontal_constraints
+                            + sudoku.vertical_constraints
+                            + sudoku.box_constraints
+                        ):
                             constr.resolve()
 
                         # Check sudoku validity
-                        for constr in sudoku.horizontal_constraints + sudoku.vertical_constraints + sudoku.box_constraints:
+                        for constr in (
+                            sudoku.horizontal_constraints
+                            + sudoku.vertical_constraints
+                            + sudoku.box_constraints
+                        ):
                             if not constr.is_valid:
                                 sudoku = deepcopy(sudoku_bkp)
                                 should_recurse = False
@@ -153,20 +165,20 @@ class SudokuGrid:
     def print(self):
         for y in range(9):
             if y % 3 == 0:
-                print('-' * 13)
+                print("-" * 13)
 
             for x in range(9):
                 if x % 3 == 0:
-                    print('|', end='')
+                    print("|", end="")
 
                 box = self.box_grid[y][x]
                 if box.value is not None:
-                    print(box.value, end='')
+                    print(box.value, end="")
                 else:
-                    print(" ", end='')
+                    print(" ", end="")
 
-            print('|')
-        print('-' * 13)
+            print("|")
+        print("-" * 13)
 
 
 def main1():
@@ -211,6 +223,7 @@ def main1():
     sudoku.print()
     sudoku.solve_by_zug_zwang()
 
+
 def main2():
     sudoku = SudokuGrid()
     sudoku.add_init_box(0, 0, value=9)
@@ -251,21 +264,25 @@ def main2():
     sudoku.print()
     sudoku.solve_by_zug_zwang()
 
+
 def main3():
     sudoku = SudokuGrid(
-        [[2, 0, 0, 3, 0, 0, 0, 0, 0],
-         [8, 0, 0, 7, 0, 9, 0, 0, 5],
-         [3, 0, 4, 0, 0, 0, 0, 0, 9],
-         [0, 0, 9, 6, 2, 0, 0, 0, 0],
-         [0, 0, 3, 4, 0, 1, 9, 0, 0],
-         [0, 0, 0, 0, 9, 5, 6, 0 ,0],
-         [6, 0, 0, 0, 0, 0, 1, 0, 4],
-         [9, 0, 0, 2, 0, 4, 0, 0, 7],
-         [0, 0, 0, 0, 0, 7, 0, 0, 6]]
+        [
+            [2, 0, 0, 3, 0, 0, 0, 0, 0],
+            [8, 0, 0, 7, 0, 9, 0, 0, 5],
+            [3, 0, 4, 0, 0, 0, 0, 0, 9],
+            [0, 0, 9, 6, 2, 0, 0, 0, 0],
+            [0, 0, 3, 4, 0, 1, 9, 0, 0],
+            [0, 0, 0, 0, 9, 5, 6, 0, 0],
+            [6, 0, 0, 0, 0, 0, 1, 0, 4],
+            [9, 0, 0, 2, 0, 4, 0, 0, 7],
+            [0, 0, 0, 0, 0, 7, 0, 0, 6],
+        ]
     )
 
     sudoku.print()
     sudoku.solve_by_zug_zwang()
+
 
 if __name__ == "__main__":
     main1()

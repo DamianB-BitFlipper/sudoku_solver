@@ -4,10 +4,10 @@ from typing import Iterator
 
 import itertools
 import random
-from sys import is_stack_trampoline_active
 
 # Set the random seed
 random.seed(42)
+
 
 class ColumnHeader:
     def __init__(self):
@@ -22,6 +22,7 @@ class ColumnHeader:
 
         self.n_elems += 1
         self.elements.append(elem)
+
 
 class Box:
     def __init__(self, x: int, y: int, value: int):
@@ -38,6 +39,7 @@ class Box:
             self.head_elem = elem
 
         self.elements.append(elem)
+
 
 class Elem2D:
     def __init__(self, column: ColumnHeader, box: Box):
@@ -119,6 +121,7 @@ class Elem2D:
         self.left.right = self
         self.right.left = self
 
+
 class SudokuGrid:
     def __init__(self, initial_values: list[list[int]]):
         self.solution_steps = []
@@ -129,9 +132,7 @@ class SudokuGrid:
         # - 9 * 9 constraints that there can be a number X in a column
         # - 9 * 9 constraints that there can be a number X in a row
         # - 9 * 9 constraints that there can be a number X in a square
-        self.columns = {
-            ColumnHeader() for _ in range(4 * 81)
-        }
+        self.columns = {ColumnHeader() for _ in range(4 * 81)}
 
         # Populate the 729 possibilities
         # - 9 * 9 squares where each square can have 1-9 values
@@ -188,7 +189,13 @@ class SudokuGrid:
                 for y_diff in range(3):
                     Elem2D(
                         horizontal_constr_col,
-                        self.boxes[(square_top_left_x + x_diff, square_top_left_y + y_diff, value)]
+                        self.boxes[
+                            (
+                                square_top_left_x + x_diff,
+                                square_top_left_y + y_diff,
+                                value,
+                            )
+                        ],
                     )
 
         # Now link all elements in each column vertically and circularly
@@ -302,20 +309,20 @@ class SudokuGrid:
     def print(self):
         for y in range(9):
             if y % 3 == 0:
-                print('-' * 13)
+                print("-" * 13)
 
             for x in range(9):
                 if x % 3 == 0:
-                    print('|', end='')
+                    print("|", end="")
 
                 box = [box for box in self.solution_steps if box.x == x and box.y == y]
                 if box:
-                    print(box[0].value, end='')
+                    print(box[0].value, end="")
                 else:
-                    print(" ", end='')
+                    print(" ", end="")
 
-            print('|')
-        print('-' * 13)
+            print("|")
+        print("-" * 13)
 
     @property
     def is_valid(self) -> bool:
@@ -325,17 +332,20 @@ class SudokuGrid:
     def is_solved(self) -> bool:
         return not self.columns
 
+
 def main():
     sudoku = SudokuGrid(
-        [[2, 0, 0, 3, 0, 0, 0, 0, 0],
-         [8, 0, 0, 7, 0, 9, 0, 0, 5],
-         [3, 0, 4, 0, 0, 0, 0, 0, 9],
-         [0, 0, 9, 6, 2, 0, 0, 0, 0],
-         [0, 0, 3, 4, 0, 1, 9, 0, 0],
-         [0, 0, 0, 0, 9, 5, 6, 0 ,0],
-         [6, 0, 0, 0, 0, 0, 1, 0, 4],
-         [9, 0, 0, 2, 0, 4, 0, 0, 7],
-         [0, 0, 0, 0, 0, 7, 0, 0, 6]]
+        [
+            [2, 0, 0, 3, 0, 0, 0, 0, 0],
+            [8, 0, 0, 7, 0, 9, 0, 0, 5],
+            [3, 0, 4, 0, 0, 0, 0, 0, 9],
+            [0, 0, 9, 6, 2, 0, 0, 0, 0],
+            [0, 0, 3, 4, 0, 1, 9, 0, 0],
+            [0, 0, 0, 0, 9, 5, 6, 0, 0],
+            [6, 0, 0, 0, 0, 0, 1, 0, 4],
+            [9, 0, 0, 2, 0, 4, 0, 0, 7],
+            [0, 0, 0, 0, 0, 7, 0, 0, 6],
+        ]
     )
 
     sudoku.print()
@@ -344,6 +354,7 @@ def main():
         raise ValueError("This sudoku has no solution!")
 
     sudoku.print()
+
 
 if __name__ == "__main__":
     main()
