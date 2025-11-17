@@ -278,43 +278,61 @@ class SudokuGrid:
         # But reversed to reflect the most recently removed is first
         self.backtracking_stack.append(elements_to_remove_ls[::-1])
 
-    def pop_solution_step(self, *, skip_elem: Elem2D):
+    def pop_solution_step(self):
         self.solution_steps.pop()
 
         # Relink the elements in order of most recent unlinking
         elements_to_add = self.backtracking_stack.pop()
         for elem in elements_to_add:
             elem.relink()
-
-            # Re-add this `elem`'s column to the unsatisfied `self.columns` set. Do not
-            # re-add `skip_elem`'s column since it will be unlinked in the next step
-            if elem is not skip_elem:
-                self.columns.add(elem.column)
-
-        # The `skip_elem` needed to be re-added so that the other elements could be correctly
-        # re-added. Now unlink it forever. Since it was the one that triggered the
-        # backtracking, it will never be a part of the solution set
-        skip_elem.unlink()
+            self.columns.add(elem.column)
 
     def solve(self) -> bool:
-        while not self.is_solved:
-            candidate_column = max(self.columns, key=lambda c: c.n_elems)
+        # Seed the stack with the first column to try
+        candidate_column_stack = [min(self.columns, key=lambda c: c.n_elems)]
+        tried_elems = set()
+        while candidate_column_stack:
+            candidate_column = candidate_column_stack[-1]
 
-            # This column has exhausted all possible solutions unsuccessfully.
-            # This means this sudoku puzzle has no solution
-            if candidate_column.head_elem is None:
-                break
+            # An invalid `candidate_column` would never be put on the stack
+            # since it is wrapped by an `is_valid` check
+            assert candidate_column.head_elem
 
-            # Try the first element in the column as the candidate element
-            candidate_elem = candidate_column.head_elem
-            self.add_solution_step(candidate_elem.box)
+            local_tried_elems = set()
+            for candidate_elem in candidate_column.head_elem.vertical_iter():
+                local_tried_elems.add(candidate_elem)
 
-            # If this brings the sudoku board to an invalid state, undo this step
-            # excluding the `candidate_elem`
-            if not self.is_valid:
-                self.pop_solution_step(skip_elem=candidate_elem)
+                # Skip this `candidate_elem` if we tried it already in a previous search attempt
+                if candidate_elem in tried_elems:
+                    continue
 
-        return self.is_solved
+                tried_elems.add(candidate_elem)
+
+                self.add_solution_step(candidate_elem.box)
+
+                # A solution was found, return it!
+                if self.is_solved:
+                    return True
+
+                # Try the next column if this is a valid step
+                if self.is_valid:
+                    candidate_column_stack.append(
+                        min(self.columns, key=lambda c: c.n_elems)
+                    )
+                    break
+
+                # If this brings the sudoku board to an invalid state, undo this step
+                # excluding the `candidate_elem`
+                self.pop_solution_step()
+            else:
+                # All elements of the `candidate_column` were invalid
+                # since the `break` was never hit, backtrack one level up
+                tried_elems -= local_tried_elems
+                candidate_column_stack.pop()
+                self.pop_solution_step()
+
+        # No solution found after exhausting the `candidate_column_stack`
+        return False
 
     def print(self):
         for y in range(9):
@@ -364,7 +382,6 @@ def main():
         raise ValueError("This sudoku has no solution!")
 
     sudoku.print()
-    return
 
     sudoku = SudokuGrid(
         [

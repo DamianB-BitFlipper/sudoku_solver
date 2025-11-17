@@ -182,84 +182,38 @@ class SudokuGrid:
 
 
 def main1():
-    sudoku = SudokuGrid()
-    sudoku.add_init_box(3, 0, value=9)
-    sudoku.add_init_box(6, 0, value=2)
-    sudoku.add_init_box(7, 0, value=6)
-
-    sudoku.add_init_box(1, 1, value=2)
-    sudoku.add_init_box(3, 1, value=5)
-    sudoku.add_init_box(4, 1, value=4)
-    sudoku.add_init_box(6, 1, value=3)
-
-    sudoku.add_init_box(0, 2, value=9)
-    sudoku.add_init_box(4, 2, value=7)
-
-    sudoku.add_init_box(1, 3, value=9)
-    sudoku.add_init_box(2, 3, value=8)
-    sudoku.add_init_box(6, 3, value=1)
-
-    sudoku.add_init_box(0, 4, value=6)
-    sudoku.add_init_box(3, 4, value=7)
-    sudoku.add_init_box(5, 4, value=3)
-    sudoku.add_init_box(8, 4, value=5)
-
-    sudoku.add_init_box(2, 5, value=2)
-    sudoku.add_init_box(6, 5, value=7)
-    sudoku.add_init_box(7, 5, value=9)
-
-    sudoku.add_init_box(4, 6, value=3)
-    sudoku.add_init_box(8, 6, value=2)
-
-    sudoku.add_init_box(2, 7, value=5)
-    sudoku.add_init_box(4, 7, value=8)
-    sudoku.add_init_box(5, 7, value=9)
-    sudoku.add_init_box(7, 7, value=1)
-
-    sudoku.add_init_box(1, 8, value=6)
-    sudoku.add_init_box(2, 8, value=1)
-    sudoku.add_init_box(5, 8, value=7)
+    sudoku = SudokuGrid(
+        [
+            [0, 0, 0, 9, 0, 0, 2, 6, 0],
+            [0, 2, 0, 5, 4, 0, 3, 0, 0],
+            [9, 0, 0, 0, 7, 0, 0, 0, 0],
+            [0, 9, 8, 0, 0, 0, 1, 0, 0],
+            [6, 0, 0, 7, 0, 3, 0, 0, 5],
+            [0, 0, 2, 0, 0, 0, 7, 9, 0],
+            [0, 0, 0, 0, 3, 0, 0, 0, 2],
+            [0, 0, 5, 0, 8, 9, 0, 1, 0],
+            [0, 6, 1, 0, 0, 7, 0, 0, 0],
+        ]
+    )
 
     sudoku.print()
     sudoku.solve_by_zug_zwang()
 
 
 def main2():
-    sudoku = SudokuGrid()
-    sudoku.add_init_box(0, 0, value=9)
-    sudoku.add_init_box(2, 0, value=6)
-    sudoku.add_init_box(4, 0, value=5)
-    sudoku.add_init_box(6, 0, value=8)
-
-    sudoku.add_init_box(1, 1, value=3)
-
-    sudoku.add_init_box(0, 2, value=7)
-    sudoku.add_init_box(1, 2, value=5)
-
-    sudoku.add_init_box(0, 3, value=1)
-    sudoku.add_init_box(1, 3, value=6)
-    sudoku.add_init_box(5, 3, value=4)
-    sudoku.add_init_box(8, 3, value=2)
-
-    sudoku.add_init_box(1, 4, value=9)
-    sudoku.add_init_box(3, 4, value=7)
-    sudoku.add_init_box(5, 4, value=2)
-    sudoku.add_init_box(7, 4, value=1)
-
-    sudoku.add_init_box(0, 5, value=3)
-    sudoku.add_init_box(3, 5, value=1)
-    sudoku.add_init_box(7, 5, value=5)
-    sudoku.add_init_box(8, 5, value=6)
-
-    sudoku.add_init_box(7, 6, value=2)
-    sudoku.add_init_box(8, 6, value=7)
-
-    sudoku.add_init_box(7, 7, value=8)
-
-    sudoku.add_init_box(2, 8, value=3)
-    sudoku.add_init_box(4, 8, value=8)
-    sudoku.add_init_box(6, 8, value=6)
-    sudoku.add_init_box(8, 8, value=9)
+    sudoku = SudokuGrid(
+        [
+            [9, 0, 6, 0, 5, 0, 8, 0, 0],
+            [0, 3, 0, 0, 0, 0, 0, 0, 0],
+            [7, 5, 0, 0, 0, 0, 0, 0, 0],
+            [1, 6, 0, 0, 0, 4, 0, 0, 2],
+            [0, 9, 0, 7, 0, 2, 0, 1, 0],
+            [3, 0, 0, 1, 0, 0, 0, 5, 6],
+            [0, 0, 0, 0, 0, 0, 0, 2, 7],
+            [0, 0, 0, 0, 0, 0, 0, 8, 0],
+            [0, 0, 3, 0, 8, 0, 6, 0, 9],
+        ]
+    )
 
     sudoku.print()
     sudoku.solve_by_zug_zwang()
